@@ -1,0 +1,646 @@
+/* ---------- The window ----------
+   One window over the background. It is tinted but not blurred: the mesh behind it
+   is soft already, and that keeps the blurred layers to two at most. */
+
+.window {
+  --side: 256px;
+  position: fixed;
+  inset: 16px;
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-xl);
+  background: var(--window);
+  box-shadow: var(--shadow-2);
+  transition:
+    grid-template-columns var(--panel) var(--spring-panel),
+    scale var(--panel) var(--spring-panel),
+    filter 0.3s;
+}
+
+.window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 var(--rim-lit),
+    inset 0 0 0 1px var(--rim-dim);
+  pointer-events: none;
+}
+
+.window[data-collapsed='true'] {
+  --side: 60px;
+}
+
+/* It steps back while something is open in front of it. It goes only slightly out of
+   focus, because the clear glass in front needs something to bend. */
+.window[data-receded='true'],
+:root:has(dialog[open]) .window {
+  scale: 0.965;
+  filter: blur(2px);
+}
+
+/* Blurring glass inside a window that is blurred itself costs a lot and shows nothing */
+:is(.window[data-receded='true'], :root:has(dialog[open]) .window) :is(.glass, .glass.layered::before) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-glass='plain'] .window {
+  filter: none !important;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px;
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+.label {
+  white-space: nowrap;
+  transition: opacity var(--fast) 0.08s;
+}
+
+.sidebar[data-collapsed='true'] .label {
+  opacity: 0;
+  transition-delay: 0s;
+}
+
+.brand {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  height: 56px;
+  padding: 8px 0 0 8px;
+  transition: height var(--panel) var(--spring-panel);
+}
+
+.logo {
+  flex: none;
+}
+
+.wordmark {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 28px;
+  letter-spacing: -0.022em;
+}
+
+.collapse {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transition:
+    background-color var(--fast),
+    color var(--fast),
+    top var(--panel) var(--spring-panel),
+    scale var(--control) var(--spring-control);
+}
+
+.sidebar[data-collapsed='true'] .brand {
+  height: 96px;
+}
+
+.sidebar[data-collapsed='true'] .collapse {
+  top: 44px;
+}
+
+.side-nav {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+}
+
+.nav-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: var(--radius-m);
+  font-size: var(--text-m);
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--fast),
+    scale var(--control) var(--spring-control);
+}
+
+.nav-item .lucide {
+  color: var(--ink-2);
+}
+
+.nav-item[aria-current] .lucide {
+  color: var(--ink);
+}
+
+.nav-item:hover:not([aria-current]) {
+  background: var(--hover);
+}
+
+.nav-item:active {
+  scale: 0.97;
+}
+
+.nav-item kbd {
+  margin-left: auto;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--ink-2);
+}
+
+.nav-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The mark of the active item, carried along by the pill */
+.active-dot {
+  position: absolute;
+  top: calc(50% - 3px);
+  right: 13px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--active-glow);
+  transition:
+    opacity var(--fast),
+    scale var(--control) var(--spring-control);
+}
+
+.sidebar[data-collapsed='true'] .active-dot {
+  right: 5px;
+}
+
+.recents {
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+  padding-bottom: 12px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  transition: opacity var(--fast);
+}
+
+.recents .nav-item {
+  padding-right: 28px;
+  font-weight: 450;
+  color: var(--ink-2);
+}
+
+.recents .nav-item:is(:hover, [aria-current]) {
+  color: var(--ink);
+}
+
+/* A saved chat: a link, with the button for its menu on top of its right end */
+.chat-row {
+  position: relative;
+}
+
+/* The button is a drop of glass that swells up when the row is pointed at. It only
+   looks like glass: blurring behind every row would slow down the list. */
+.chat-options {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity var(--fast),
+    scale var(--control) var(--spring-control);
+}
+
+.chat-row:is(:hover, :has(:focus-visible)) .chat-options {
+  opacity: 1;
+  scale: 1;
+}
+
+/* While the menu is open, the drop has turned into it. */
+.chat-row[data-menu='true'] .chat-options {
+  opacity: 0 !important;
+  scale: 0.4 !important;
+}
+
+.chat-options .icon-button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 1px 1px -0.5px var(--rim-bright),
+    inset 0 0 0 0.75px var(--rim-dim),
+    inset 0 -4px 8px -6px var(--rim-glow),
+    0 2px 6px -2px rgb(5 10 16 / 0.22);
+}
+
+.chat-options .icon-button,
+.chat-options .icon-button:hover:enabled {
+  background: linear-gradient(165deg, var(--rim-glow), transparent 60%) var(--pill);
+}
+
+.chat-options .icon-button:active:enabled {
+  scale: 0.86;
+}
+
+.dots {
+  display: flex;
+  gap: 2.5px;
+}
+
+.dots i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: translate var(--control) var(--spring-control);
+}
+
+/* The dots drift apart under the pointer. */
+.icon-button:hover .dots :first-child {
+  translate: -1.5px 0;
+}
+
+.icon-button:hover .dots :last-child {
+  translate: 1.5px 0;
+}
+
+/* The title fades out under the button, so its text never jumps. */
+.chat-row:is(:hover, :has(:focus-visible), [data-menu='true']) .nav-title {
+  -webkit-mask-image: linear-gradient(to left, transparent 8px, #000 32px);
+  mask-image: linear-gradient(to left, transparent 8px, #000 32px);
+}
+
+.chat-row .nav-title {
+  flex: 1; /* up to the button, so that a short title isn't faded */
+}
+
+.chat-row:is(:hover, [data-menu='true']) .nav-item:not([aria-current]) {
+  background: var(--hover);
+}
+
+/* The button takes the place of the dot. */
+.side-nav:has(.chat-row[data-active='true']:is(:hover, :has(:focus-visible), [data-menu='true'])) .active-dot,
+.side-nav:has(.chat-rename[aria-current]) .active-dot {
+  opacity: 0;
+  scale: 0.4;
+}
+
+.chat-rename {
+  display: flex;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: var(--radius-m);
+  background: var(--inset);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.chat-rename input {
+  flex: 1;
+  font-size: var(--text-m);
+  font-weight: 450;
+}
+
+.chat-problem {
+  padding: 4px 13px 8px;
+  font-size: var(--text-s);
+  color: var(--danger);
+}
+
+/* Without a pointer that hovers, the button is always there. */
+@media (hover: none) {
+  .chat-options {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* A drop on every row at once would be too much. */
+  .chat-options .icon-button,
+  .chat-options .icon-button:hover:enabled {
+    background: none;
+    box-shadow: none;
+  }
+
+  .chat-row .nav-title {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+
+  .chat-row .nav-item {
+    padding-right: 52px !important;
+  }
+
+  .side-nav:has(.chat-row[data-active='true']) .active-dot {
+    opacity: 0;
+  }
+}
+
+.sidebar[data-collapsed='true'] .recents {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--fast),
+    visibility 0s var(--fast);
+}
+
+:is(.recents, .chats-sheet) h2 {
+  padding: 16px 13px 6px;
+  font-size: var(--text-s);
+  font-weight: 550;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.recents-note {
+  width: 236px;
+  padding: 12px 13px;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+
+/* Loading: quiet bars where the text will be */
+.recents-loading,
+.sheet-loading {
+  display: grid;
+  gap: 24px;
+  padding: 24px 13px;
+}
+
+:is(.recents-loading, .sheet-loading) i {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--press);
+  animation: wait 1.6s ease-in-out infinite alternate;
+}
+
+:is(.recents-loading, .sheet-loading) i:nth-child(2) {
+  width: 74%;
+  animation-delay: 0.2s;
+}
+
+:is(.recents-loading, .sheet-loading) i:nth-child(3) {
+  width: 88%;
+  animation-delay: 0.4s;
+}
+
+:is(.recents-loading, .sheet-loading) i:nth-child(4) {
+  width: 52%;
+  animation-delay: 0.6s;
+}
+
+@keyframes wait {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.side-footer {
+  flex: none;
+  display: grid;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* ---------- Main ---------- */
+
+.main {
+  container-type: size;
+  position: relative;
+  z-index: 1; /* a chat grows out of the sidebar, so it passes over it */
+  min-width: 0;
+}
+
+.toolbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+}
+
+.theme-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.sun-disc,
+.moon-shadow,
+.sun-rays {
+  transform-origin: 12px 12px;
+  transition:
+    transform var(--panel) var(--spring-control),
+    opacity var(--control);
+}
+
+/* The sun shows in the dark theme, where pressing it brings the light. */
+[data-theme='dark'] .sun-disc {
+  transform: scale(0.5);
+}
+
+[data-theme='dark'] .moon-shadow {
+  transform: translate(12px, -10px);
+}
+
+[data-theme='light'] .sun-rays {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.4);
+}
+
+.missing {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+
+.missing h1 {
+  font-size: 34px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.missing p {
+  color: var(--ink-2);
+}
+
+.missing .button {
+  margin-top: 12px;
+}
+
+/* ---------- The sheet a chat lies on ---------- */
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.sheet[data-leaving='true'] {
+  z-index: 0;
+}
+
+.sheet-surface {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--rim-dim);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.sheet-content {
+  position: absolute;
+  inset: 0;
+}
+
+.sheet-title {
+  position: absolute;
+  top: 8px;
+  left: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  max-width: calc(100% - 240px);
+  height: 44px;
+  font-size: var(--text-m);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+.sheet-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Tab bar ---------- */
+
+.tab-bar {
+  display: none;
+}
+
+/* ---------- Small screens ----------
+   The window fills the screen and a floating tab bar replaces the sidebar. */
+
+@media (max-width: 820px) {
+  .window,
+  .window[data-collapsed='true'] {
+    --tabs: calc(76px + env(safe-area-inset-bottom));
+    inset: 0;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .window::after,
+  .sidebar {
+    display: none;
+  }
+
+  .sheet-title {
+    left: 16px;
+    max-width: calc(100% - 200px);
+  }
+
+  .tab-bar {
+    position: absolute;
+    right: 12px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: 12px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 6px;
+    border-radius: 32px;
+  }
+
+  .tab-bar .gliding-pill {
+    border-radius: 26px;
+  }
+
+  .tab-item {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 6px 0 5px;
+    border-radius: 26px;
+    font-size: 11.5px;
+    font-weight: 550;
+    line-height: 16px;
+    color: var(--ink-2);
+    transition:
+      color var(--fast),
+      scale var(--control) var(--spring-control);
+  }
+
+  .tab-item .lucide {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tab-item[aria-current] {
+    color: var(--ink);
+  }
+
+  .tab-item:active {
+    scale: 0.97;
+  }
+
+  .chats-sheet {
+    margin: 0 -4px;
+  }
+
+  .chats-sheet .nav-item {
+    height: 48px;
+    font-size: var(--text-l);
+  }
+
+  .chats-sheet .chat-rename {
+    height: 48px;
+  }
+
+  /* Below 16px, iOS zooms the page when a field is focused */
+  .chat-rename input {
+    font-size: 16px;
+  }
+
+  .chats-sheet .nav-item[aria-current] {
+    background: var(--press);
+  }
+}

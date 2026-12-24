@@ -1,0 +1,19 @@
+{
+  "name": "localbot-backend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "db": "node scripts/db.js",
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js --serve-app",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^12.1.0"
+  }
+}

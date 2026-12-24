@@ -1,0 +1,178 @@
+/* Every colour, distance and duration in the app comes from here. The theme
+   previews in Settings are drawn with the same tokens. */
+
+:root,
+[data-preview='dark'] {
+  color-scheme: dark;
+
+  /* Living background. engine.js reads these three for the moving mesh. */
+  --mesh-1: #0b1016;
+  --mesh-2: #16202b;
+  --mesh-3: #24384a;
+  --bg: var(--mesh-1);
+
+  --ink: #eef3f7;
+  --ink-2: #a9b8c5;
+  --ink-2-clear: #c3d0db; /* on clear glass, where light can fall behind the text */
+  /* Only for the primary action, the active state and focus */
+  --accent: #ff8a5c;
+  --on-accent: #14202b;
+  --active-glow: 0 0 10px rgb(255 138 92 / 0.45);
+  --data: #a9b8c5; /* graphs and meters */
+  --danger: #ffb0a3;
+
+  /* Glass: thin for navigation, regular for panels, thick for menus, and clear for
+     search and dialogs, which float in front of everything */
+  --window: rgb(14 21 29 / 0.42);
+  --glass-thin: rgb(28 40 52 / 0.4);
+  --glass-regular: rgb(28 40 52 / 0.55);
+  --glass-thick: rgb(28 40 52 / 0.84);
+  --glass-clear: rgb(40 55 70 / 0.4);
+  --tone: saturate(180%) brightness(1.12);
+  --surface: rgb(15 22 30 / 0.84); /* behind long text */
+  --rim-lit: rgb(255 255 255 / 0.3);
+  --rim-dim: rgb(255 255 255 / 0.08);
+  --rim-bright: rgb(255 255 255 / 0.72);
+  --rim-glow: rgb(255 255 255 / 0.12);
+  --sheen: rgb(255 255 255 / 0.06);
+  --specular: rgb(214 232 248 / 0.13);
+  --specular-edge: rgb(235 245 255 / 0.75);
+  --pill: rgb(255 255 255 / 0.11);
+  --hover: rgb(255 255 255 / 0.06);
+  --press: rgb(255 255 255 / 0.12);
+  --inset: rgb(255 255 255 / 0.05);
+  --hairline: rgb(255 255 255 / 0.1);
+  --scrim: rgb(8 12 17 / 0.4);
+  --shadow-1: 0 8px 28px -8px rgb(5 10 16 / 0.4);
+  --shadow-2: 0 28px 80px -16px rgb(5 10 16 / 0.6);
+
+  /* Code */
+  --code-bg: rgb(9 14 19 / 0.7);
+  --code-keyword: #ffb596;
+  --code-string: #a9d6c0;
+  --code-number: #ecc98c;
+  --code-name: #a5cdea;
+  --code-comment: #8b9baa;
+
+  /* Shape. Corners are concentric: 28 with 8 around it leaves 20, then 12. */
+  --radius-s: 8px;
+  --radius-m: 12px;
+  --radius-l: 20px;
+  --radius-xl: 28px;
+  --blur: blur(28px) saturate(170%);
+  --frost: blur(20px) var(--tone);
+
+  /* Type */
+  --font: -apple-system, 'SF Pro Display', 'Inter', 'Inter Variable', sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 16px;
+
+  /* Motion. Two springs, sampled from the ones in motion.js so CSS moves alike:
+     controls have stiffness 380 and damping 32, panels 260 and 30. */
+  --fast: 0.15s;
+  --control: 0.45s;
+  --panel: 0.55s;
+  --theme: 0.75s;
+  --spring-control: linear(0, 0.055, 0.179, 0.328, 0.477, 0.611, 0.723, 0.812, 0.879, 0.928, 0.962, 0.985, 0.999, 1.006, 1.01, 1.011, 1.01, 1.009, 1.007, 1.006, 1.004, 1.003, 1.002, 1.001, 1);
+  --spring-panel: linear(0, 0.054, 0.174, 0.315, 0.453, 0.575, 0.678, 0.762, 0.827, 0.876, 0.914, 0.941, 0.96, 0.974, 0.983, 0.989, 0.994, 0.996, 0.998, 0.999, 1);
+}
+
+/* Overcast daylight on brushed metal. Glass is brighter than what lies behind it,
+   and shadows take the blue-grey of the background. */
+:root[data-theme='light'],
+[data-preview='light'] {
+  color-scheme: light;
+
+  --mesh-1: #dce3ea;
+  --mesh-2: #b4c3d0;
+  --mesh-3: #8fa3b5;
+  --bg: var(--mesh-2);
+
+  --ink: #14202b;
+  --ink-2: #3d4c5a;
+  --ink-2-clear: #3d4c5a;
+  --accent: #ff6a3d;
+  --active-glow: 0 0 0 transparent;
+  --data: #3d4c5a;
+  --danger: #8c1d10;
+
+  --window: rgb(255 255 255 / 0.3);
+  --glass-thin: rgb(255 255 255 / 0.36);
+  --glass-regular: rgb(255 255 255 / 0.55);
+  --glass-thick: rgb(240 244 248 / 0.84);
+  --glass-clear: rgb(246 249 252 / 0.42);
+  --tone: saturate(190%) brightness(1.06);
+  --surface: rgb(236 241 245 / 0.86);
+  --rim-lit: rgb(255 255 255 / 0.95);
+  --rim-dim: rgb(255 255 255 / 0.34);
+  --rim-bright: rgb(255 255 255 / 1);
+  --rim-glow: rgb(255 255 255 / 0.7);
+  --sheen: rgb(255 255 255 / 0.3);
+  --specular: rgb(255 255 255 / 0.5);
+  --specular-edge: rgb(255 255 255 / 1);
+  --pill: rgb(255 255 255 / 0.62);
+  --hover: rgb(20 32 43 / 0.06);
+  --press: rgb(20 32 43 / 0.11);
+  --inset: rgb(20 32 43 / 0.05);
+  --hairline: rgb(20 32 43 / 0.13);
+  --scrim: rgb(74 94 112 / 0.28);
+  --shadow-1: 0 8px 28px -8px rgb(58 80 100 / 0.26);
+  --shadow-2: 0 28px 80px -16px rgb(58 80 100 / 0.42);
+
+  --code-bg: rgb(220 227 234 / 0.6);
+  --code-keyword: #8f3414;
+  --code-string: #1c5a43;
+  --code-number: #744a06;
+  --code-name: #1b5279;
+  --code-comment: #4b5a68;
+}
+
+/* Without blur, glass has to be solid to stay readable. `plain` is set when
+   Visual effects is off in Settings. */
+:root[data-glass='plain'] {
+  --blur: none;
+  --frost: none;
+  --window: #111922;
+  --glass-thin: #17212b;
+  --glass-regular: #1b2732;
+  --glass-thick: #1e2b37;
+  --glass-clear: #1e2b37;
+  --surface: #0f161e;
+  --code-bg: #0b1016;
+}
+
+:root[data-glass='plain'][data-theme='light'] {
+  --window: #ccd6df;
+  --glass-thin: #d8e0e7;
+  --glass-regular: #e3e9ee;
+  --glass-thick: #e9eef2;
+  --glass-clear: #e9eef2;
+  --surface: #e9eef2;
+  --code-bg: #dce3ea;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --blur: none;
+    --frost: none;
+    --window: #111922;
+    --glass-thin: #17212b;
+    --glass-regular: #1b2732;
+    --glass-thick: #1e2b37;
+    --glass-clear: #1e2b37;
+    --surface: #0f161e;
+    --code-bg: #0b1016;
+  }
+
+  :root[data-theme='light'] {
+    --window: #ccd6df;
+    --glass-thin: #d8e0e7;
+    --glass-regular: #e3e9ee;
+    --glass-thick: #e9eef2;
+    --glass-clear: #e9eef2;
+    --surface: #e9eef2;
+    --code-bg: #dce3ea;
+  }
+}

@@ -1,0 +1,344 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family: var(--font);
+  font-size: var(--text-l);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  font-feature-settings: 'cv11', 'ss03';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The mesh at rest, for when the animated background is off or can't run. */
+body {
+  margin: 0;
+  min-height: 100dvh;
+  overflow: hidden;
+  background:
+    radial-gradient(70vmax 60vmax at 12% 4%, var(--mesh-1), transparent 72%),
+    radial-gradient(70vmax 60vmax at 94% 10%, var(--mesh-3), transparent 72%),
+    radial-gradient(60vmax 50vmax at 34% 104%, var(--mesh-3), transparent 72%),
+    var(--mesh-2);
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input:not([type='range'], [type='checkbox'], [type='radio']),
+textarea {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+/* An accent ring, with a fine line inside it that stands out on any background */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+/* Text fields sit in a box that shows the focus for them. */
+:is(input:not([type='range'], [type='checkbox'], [type='radio']), textarea):focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+.lucide {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.5;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.environment {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Buttons ----------
+   They give under the finger at once, then spring back. */
+
+.icon-button,
+.button,
+.text-button,
+.pill,
+.model-button,
+.send {
+  transition:
+    background-color var(--fast),
+    color var(--fast),
+    opacity var(--fast),
+    translate var(--control) var(--spring-control),
+    scale var(--control) var(--spring-control);
+}
+
+:is(.icon-button, .button, .text-button, .pill, .model-button, .send):active:enabled {
+  scale: 0.97;
+}
+
+.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-m);
+  color: var(--ink-2);
+}
+
+.icon-button.small {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-s);
+}
+
+.icon-button.small .lucide {
+  width: 16px;
+  height: 16px;
+}
+
+.icon-button.glass {
+  border-radius: 22px;
+  color: var(--ink);
+}
+
+.icon-button:hover:enabled {
+  color: var(--ink);
+}
+
+.icon-button:not(.glass):hover:enabled {
+  background: var(--hover);
+}
+
+:is(.icon-button, .pill).glass:hover:enabled {
+  background-color: var(--hover);
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
+}
+
+.button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--press);
+  font-size: var(--text-m);
+  font-weight: 550;
+}
+
+.button:hover:enabled {
+  background: color-mix(in srgb, var(--ink) 17%, transparent);
+}
+
+.button.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button.primary:hover:enabled {
+  background: color-mix(in srgb, var(--accent) 88%, #fff);
+}
+
+.button.danger {
+  color: var(--danger);
+}
+
+.button:disabled {
+  background: var(--inset);
+  color: var(--ink-2);
+}
+
+.text-button {
+  border-radius: 4px;
+  font-weight: 550;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  text-underline-offset: 4px;
+}
+
+.text-button:hover {
+  text-decoration-color: currentColor;
+}
+
+/* One icon turning into another */
+.swap {
+  display: grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--fast),
+    scale var(--control) var(--spring-control),
+    rotate var(--control) var(--spring-control);
+}
+
+.swap > :last-child,
+.swap[data-on='true'] > :first-child {
+  opacity: 0;
+  scale: 0.4;
+  rotate: -40deg;
+}
+
+.swap[data-on='true'] > :last-child {
+  opacity: 1;
+  scale: 1;
+  rotate: 0deg;
+  color: var(--ink);
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Theme change ----------
+   The new theme opens out in a circle from the control that was pressed. */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: reveal var(--theme) cubic-bezier(0.5, 0, 0.1, 1);
+}
+
+/* Lets the toggle be pressed again while the circle is still opening */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(var(--reveal-reach) at var(--reveal-x) var(--reveal-y));
+  }
+}
+
+/* Reduced motion: nothing travels or scales, things only fade. */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, visibility, display, overlay !important;
+    transition-duration: 0.2s !important;
+    transition-delay: 0s !important;
+  }
+
+  ::view-transition-new(root) {
+    animation: fade 0.25s !important;
+  }
+
+  .window,
+  .welcome,
+  .below,
+  .tooltip,
+  .menu,
+  .chat-menu,
+  .panel,
+  .dialog {
+    scale: none !important;
+  }
+
+  .dialog,
+  .dialog:not([open]) {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  .dialog[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      translate: 0 0;
+    }
+  }
+}
